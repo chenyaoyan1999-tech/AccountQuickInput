@@ -21,7 +21,12 @@ steps:
   - name: Unzip Android source
     run: |
       mkdir -p source
-      unzip -o *.zip -d source
+      unzip -o "*.zip" -d source
+
+  - name: Find Android project
+    run: |
+      find source -name gradlew -type f
+      find source -name settings.gradle -o -name settings.gradle.kts
 
   - name: Build APK
     run: |
