@@ -1,1 +1,41 @@
+name: Build Android APK
 
+on: [workflow_dispatch, push]
+
+jobs:
+build:
+runs-on: ubuntu-latest
+
+steps:
+  - name: Checkout
+    uses: actions/checkout@v4
+
+  - name: Set up JDK
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: '17'
+
+  - name: Unzip Android source
+    run: |
+      mkdir -p source
+      unzip -o *.zip -d source
+
+  - name: Build APK
+    run: |
+      GRADLE_FILE=$(find source -name gradlew -type f | head -1)
+      if [ -z "$GRADLE_FILE" ]; then
+        echo "找不到 gradlew，无法编译"
+        exit 1
+      fi
+      PROJECT_DIR=$(dirname "$GRADLE_FILE")
+      chmod +x "$GRADLE_FILE"
+      cd "$PROJECT_DIR"
+      ./gradlew assembleDebug
+
+  - name: Upload APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: account-quick-input-debug-apk
+      path: source/**/build/outputs/apk/debug/*.apk
+      if-no-files-found: error
